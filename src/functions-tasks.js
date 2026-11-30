@@ -112,8 +112,20 @@ function getPolynom(...coefficients) {
  *   ...
  *   memoizer() => the same random number  (next run, returns the previous cached result)
  */
-function memoize(/* func */) {
-  throw new Error('Not implemented');
+function memoize(func) {
+  // Флаг гарантирует, что кэш сработает даже если func вернет 0, false, null или undefined
+  let isCached = false;
+  let cachedResult = null;
+
+  return () => {
+    // Ленивое вычисление: вызываем исходную функцию только при первом запуске
+    if (!isCached) {
+      cachedResult = func();
+      isCached = true;
+    }
+
+    return cachedResult;
+  };
 }
 
 /**
