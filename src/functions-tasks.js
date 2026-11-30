@@ -238,8 +238,15 @@ function partialUsingArguments(fn, ...args) {
  *   getId4() => 7
  *   getId10() => 11
  */
-function getIdGeneratorFunction(/* startFrom */) {
-  throw new Error('Not implemented');
+function getIdGeneratorFunction(startFrom) {
+  // Создаем локальный счетчик в замыкании, не мутируя параметр startFrom
+  let currentId = startFrom;
+
+  return () => {
+    const idToReturn = currentId;
+    currentId += 1;
+    return idToReturn;
+  };
 }
 
 module.exports = {
