@@ -143,8 +143,24 @@ function memoize(func) {
  * }, 2);
  * retryer() => 2
  */
-function retry(/* func, attempts */) {
-  throw new Error('Not implemented');
+function retry(func, attempts) {
+  return () => {
+    let lastError = new Error('No attempts left');
+
+    // Выполняем до attempts попыток, не изменяя сам параметр attempts
+    for (let i = 0; i < attempts; i += 1) {
+      try {
+        // При успешном вызове сразу возвращаем результат и выходим из цикла
+        return func();
+      } catch (error) {
+        // Сохраняем последнюю ошибку, чтобы пробросить её, если все попытки провалятся
+        lastError = error;
+      }
+    }
+
+    // Если все попытки завершились ошибкой, пробрасываем последнее исключение
+    throw lastError;
+  };
 }
 
 /**
