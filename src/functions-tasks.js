@@ -186,8 +186,20 @@ function retry(func, attempts) {
  * cos(3.141592653589793) ends
  *
  */
-function logger(/* func, logFunc */) {
-  throw new Error('Not implemented');
+function logger(func, logFunc) {
+  return (...args) => {
+    // Сериализуем каждый аргумент через JSON.stringify и соединяем запятыми без пробелов
+    const formattedArgs = args.map((arg) => JSON.stringify(arg)).join(',');
+    const callSignature = `${func.name}(${formattedArgs})`;
+
+    // Логируем начало строго до вызова целевой функции
+    logFunc(`${callSignature} starts`);
+    const result = func(...args);
+    // Логируем завершение после выполнения и возвращаем исходный результат
+    logFunc(`${callSignature} ends`);
+
+    return result;
+  };
 }
 
 /**
